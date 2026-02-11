@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Tetris 🎮</title>
+<style>
+body{background:#2b0040;color:white;font-family:monospace;text-align:center;}
+canvas{background:black;border:4px solid purple;}
+</style></head>
+<body>
+<h2>Tetris for Randi 💜</h2>
+<canvas id="c" width="200" height="400"></canvas>
+<p>Pake keyboard ⬅ ➡ ⬇</p>
+<a href="index.html">⬅ Back</a>
+
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d");
+const r=20,col=10,s=20;
+let b=[...Array(r)].map(()=>Array(col).fill(0));
+let p={x:4,y:0,s:[[1,1,1,1]]};
+
+function d(){
+x.clearRect(0,0,200,400);
+b.forEach((r,y)=>r.forEach((v,x1)=>{if(v){x.fillStyle="purple";x.fillRect(x1*s,y*s,s,s)}}));
+p.s.forEach((r,y)=>r.forEach((v,x1)=>{if(v){x.fillRect((p.x+x1)*s,(p.y+y)*s,s,s)}}));
+}
+
+function colli(dx,dy){
+return p.s.some((r,y)=>r.some((v,x1)=>{
+if(v){
+let nx=p.x+x1+dx,ny=p.y+y+dy;
+return nx<0||nx>=col||ny>=r||b[ny]?.[nx];
+}}));
+}
+
+function merge(){
+p.s.forEach((r,y)=>r.forEach((v,x1)=>{
+if(v)b[p.y+y][p.x+x1]=1;
+}));
+}
+
+function drop(){
+if(!colli(0,1))p.y++;
+else{
+merge();p={x:4,y:0,s:[[1,1,1,1]]};
+if(colli(0,0)){
+alert(`GAME OVER 😝
+Gapapa kalah,
+yang penting menang dapetin aku 🐰💜
+
+LOVE YOUU <3`);
+location.reload();
+}}
+}
+
+document.addEventListener("keydown",e=>{
+if(e.key=="ArrowLeft"&&!colli(-1,0))p.x--;
+if(e.key=="ArrowRight"&&!colli(1,0))p.x++;
+if(e.key=="ArrowDown")drop();
+});
+
+setInterval(()=>{drop();d();},500);
+</script>
+</body></html>
